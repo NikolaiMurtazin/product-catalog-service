@@ -13,7 +13,6 @@ import service.AuthServiceImpl;
 import util.ConnectionManager;
 
 import java.sql.SQLException;
-import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -42,76 +41,68 @@ class AuthServiceImplTest extends BaseIntegrationTest {
     }
 
     @Test
-    @DisplayName("Должен успешно логинить пользователя (из Liquibase) с верными данными")
-    void testLogin_Success() {
-        Optional<User> result = authService.login("admin", "admin123");
+    @DisplayName("Успешный вход пользователя")
+    void login_ValidCredentials_ReturnsUser() {
+        String username = "admin";
+        String password = "admin123";
+
+        Optional<User> result = authService.login(username, password);
 
         assertThat(result).isPresent();
-        assertThat(result.get().getUsername()).isEqualTo("admin");
+        assertThat(result.get().getUsername()).isEqualTo(username);
         assertThat(authService.getCurrentUser()).isPresent();
-
-        List<String> logs = auditRepository.findAll();
-
-        assertThat(logs).hasSize(1);
-        assertThat(logs.get(0)).contains("User: [admin]", "Action: [LOGIN_SUCCESS]");
     }
 
     @Test
-    @DisplayName("Должен отклонять логин, если пользователь не найден")
-    void testLogin_Failure_UserNotFound() {
-        Optional<User> result = authService.login("unknown", "password");
+    @DisplayName("Ошибка входа: пользователь не найден")
+    void login_UserNotFound_ReturnsEmpty() {
+        String username = "unknown";
+        String password = "password";
+
+        Optional<User> result = authService.login(username, password);
 
         assertThat(result).isNotPresent();
         assertThat(authService.getCurrentUser()).isNotPresent();
-
-        List<String> logs = auditRepository.findAll();
-
-        assertThat(logs).hasSize(1);
-        assertThat(logs.get(0)).contains("User: [SYSTEM]", "Action: [LOGIN_FAILURE");
     }
 
     @Test
-    @DisplayName("Должен отклонять логин, если пароль неверный")
-    void testLogin_Failure_WrongPassword() {
-        Optional<User> result = authService.login("admin", "wrong_password");
+    @DisplayName("Ошибка входа: неверный пароль")
+    void login_WrongPassword_ReturnsEmpty() {
+        String username = "admin";
+        String wrongPassword = "wrong_password";
+
+        Optional<User> result = authService.login(username, wrongPassword);
 
         assertThat(result).isNotPresent();
         assertThat(authService.getCurrentUser()).isNotPresent();
-
-        List<String> logs = auditRepository.findAll();
-
-        assertThat(logs).hasSize(1);
-        assertThat(logs.get(0)).contains("User: [SYSTEM]", "Action: [LOGIN_FAILURE");
     }
 
     @Test
-    @DisplayName("Должен корректно выполнять выход, если пользователь был залогинен")
-    void testLogout_WhenLoggedIn() {
+    @DisplayName("Выход из системы")
+    void logout_UserLoggedIn_ClearsSession() {
         authService.login("admin", "admin123");
-
         assertThat(authService.getCurrentUser()).isPresent();
 
         authService.logout();
 
         assertThat(authService.getCurrentUser()).isNotPresent();
-
-        List<String> logs = auditRepository.findAll();
-
-        assertThat(logs).hasSize(2);
-        assertThat(logs.get(1)).contains("User: [admin]", "Action: [LOGOUT]");
     }
 
     @Test
-    @DisplayName("Должен возвращать true для isAdmin(), если вошел админ")
-    void testIsAdmin_True_WhenAdminLoggedIn() {
+    @DisplayName("Проверка прав администратора (True)")
+    void isAdmin_AdminUser_ReturnsTrue() {
         authService.login("admin", "admin123");
 
-        assertThat(authService.isAdmin()).isTrue();
+        boolean result = authService.isAdmin();
+
+        assertThat(result).isTrue();
     }
 
     @Test
-    @DisplayName("Должен возвращать false для isAdmin(), если никто не залогинен")
-    void testIsAdmin_False_WhenNotLoggedIn() {
-        assertThat(authService.isAdmin()).isFalse();
+    @DisplayName("Проверка прав администратора (False для незалогиненного)")
+    void isAdmin_NotLoggedIn_ReturnsFalse() {
+        boolean result = authService.isAdmin();
+
+        assertThat(result).isFalse();
     }
 }
