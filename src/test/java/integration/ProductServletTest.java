@@ -56,8 +56,8 @@ class ProductServletTest {
     }
 
     @Test
-    @DisplayName("GET /products должен вернуть список товаров в JSON")
-    void doGet_ShouldReturnAllProducts() throws Exception {
+    @DisplayName("GET /products: Успешное получение списка")
+    void doGet_NoParams_ReturnsAllProductsJson() throws Exception {
         Product product = new Product(1L, "Test", "Cat", "Brand", 100.0, 10);
         when(productService.getAllProducts()).thenReturn(List.of(product));
 
@@ -68,23 +68,23 @@ class ProductServletTest {
     }
 
     @Test
-    @DisplayName("GET /products/1 должен вернуть товар по ID")
-    void doGet_ById_ShouldReturnProduct() throws Exception {
+    @DisplayName("GET /products/{id}: Успешное получение товара")
+    void doGet_ValidId_ReturnsProductJson() throws Exception {
         when(request.getPathInfo()).thenReturn("/1");
         Product product = new Product(1L, "Test", "Cat", "Brand", 100.0, 10);
         when(productService.getProductById(1L)).thenReturn(Optional.of(product));
 
         productServlet.doGet(request, response);
 
-        assertThat(responseOutputStream.toString()).contains("\"id\":1");
-        assertThat(responseOutputStream.toString()).contains("\"name\":\"Test\"");
+        assertThat(responseOutputStream.toString())
+                .contains("\"id\":1")
+                .contains("\"name\":\"Test\"");
     }
 
     @Test
-    @DisplayName("POST /products должен создать товар и вернуть 201")
-    void doPost_ShouldCreateProduct() throws Exception {
+    @DisplayName("POST /products: Создание товара")
+    void doPost_ValidJson_CreatesProductAndReturns201() throws Exception {
         String jsonRequest = "{\"name\":\"New\",\"price\":500.0,\"stock\":5}";
-
         ServletInputStreamMock inputStream = new ServletInputStreamMock(
                 new ByteArrayInputStream(jsonRequest.getBytes(StandardCharsets.UTF_8)));
         when(request.getInputStream()).thenReturn(inputStream);
@@ -111,13 +111,9 @@ class ProductServletTest {
         }
 
         @Override
-        public boolean isReady() {
-            return true;
-        }
-
+        public boolean isReady() { return true; }
         @Override
-        public void setWriteListener(jakarta.servlet.WriteListener writeListener) {
-        }
+        public void setWriteListener(jakarta.servlet.WriteListener writeListener) {}
     }
 
     private static class ServletInputStreamMock extends jakarta.servlet.ServletInputStream {
@@ -133,17 +129,10 @@ class ProductServletTest {
         }
 
         @Override
-        public boolean isFinished() {
-            return inputStream.available() == 0;
-        }
-
+        public boolean isFinished() { return inputStream.available() == 0; }
         @Override
-        public boolean isReady() {
-            return true;
-        }
-
+        public boolean isReady() { return true; }
         @Override
-        public void setReadListener(ReadListener readListener) {
-        }
+        public void setReadListener(ReadListener readListener) {}
     }
 }

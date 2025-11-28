@@ -23,9 +23,7 @@ public class ServiceRegistry {
 
     /**
      * Глобальный экземпляр {@link ProductService}.
-     * -- GETTER --
      * Возвращает сохраненный экземпляр {@link ProductService}.
-     * -- SETTER --
      * Сохраняет экземпляр {@link ProductService}.
      */
     @Getter
@@ -34,9 +32,7 @@ public class ServiceRegistry {
 
     /**
      * Глобальный экземпляр {@link AuthService}.
-     * -- GETTER --
      * Возвращает сохраненный экземпляр {@link AuthService}.
-     * -- SETTER --
      * Сохраняет экземпляр {@link AuthService}.
      */
     @Getter
@@ -45,9 +41,7 @@ public class ServiceRegistry {
 
     /**
      * Глобальный экземпляр {@link AuditService}.
-     * -- GETTER --
      * Возвращает сохраненный экземпляр {@link AuditService}.
-     * -- SETTER --
      * Сохраняет экземпляр {@link AuditService}.
      */
     @Getter

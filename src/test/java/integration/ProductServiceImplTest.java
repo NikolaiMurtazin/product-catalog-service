@@ -35,21 +35,20 @@ class ProductServiceImplTest extends BaseIntegrationTest {
     }
 
     @Test
-    @DisplayName("Должен найти продукт (из Liquibase) по ID")
-    void testGetProductById_WhenProductExists() {
+    @DisplayName("Поиск продукта по ID")
+    void getProductById_ProductExists_ReturnsProduct() {
         SearchCriteria bookCriteria = new SearchCriteria("Книги", null, null, null);
-        Product book = productRepository.search(bookCriteria).get(0);
+        Product expectedBook = productRepository.search(bookCriteria).get(0);
 
-        assertThat(book.getName()).isEqualTo("Книга 'Чистая Архитектура'");
+        Optional<Product> result = productService.getProductById(expectedBook.getId());
 
-        Optional<Product> result = productService.getProductById(book.getId());
         assertThat(result).isPresent();
-        assertThat(result.get().getName()).isEqualTo("Книга 'Чистая Архитектура'");
+        assertThat(result.get().getName()).isEqualTo(expectedBook.getName());
     }
 
     @Test
-    @DisplayName("Должен сохранить новый продукт в БД")
-    void testAddProduct_ShouldSaveAndLog() {
+    @DisplayName("Сохранение нового продукта")
+    void addProduct_ValidProduct_SavesToDb() {
         Product newProduct = new Product("Тестовый Товар", "Категория", "Бренд", 199.99, 10);
         long initialCount = productRepository.findAll().size();
 
@@ -58,15 +57,14 @@ class ProductServiceImplTest extends BaseIntegrationTest {
         assertThat(savedProduct.getId()).isNotNull().isGreaterThan(0);
 
         Optional<Product> foundInDb = productRepository.findById(savedProduct.getId());
-
         assertThat(foundInDb).isPresent();
-        assertThat(foundInDb.get().getName()).isEqualTo("Тестовый Товар");
-        assertThat(productRepository.findAll().size()).isEqualTo(initialCount + 1);
+        assertThat(foundInDb.get().getName()).isEqualTo(newProduct.getName());
+        assertThat(productRepository.findAll()).hasSize((int) initialCount + 1);
     }
 
     @Test
-    @DisplayName("Должен удалить продукт из БД")
-    void testDeleteProduct_ShouldDeleteAndLog() {
+    @DisplayName("Удаление продукта")
+    void deleteProduct_ProductExists_DeletesFromDb() {
         SearchCriteria bookCriteria = new SearchCriteria("Книги", null, null, null);
         long bookId = productRepository.search(bookCriteria).get(0).getId();
         long initialCount = productRepository.findAll().size();
@@ -74,32 +72,30 @@ class ProductServiceImplTest extends BaseIntegrationTest {
         productService.deleteProduct(bookId);
 
         assertThat(productRepository.findById(bookId)).isNotPresent();
-        assertThat(productRepository.findAll().size()).isEqualTo(initialCount - 1);
+        assertThat(productRepository.findAll()).hasSize((int) initialCount - 1);
     }
 
     @Test
-    @DisplayName("Должен возвращать корректные данные при повторном поиске (кэш)")
-    void testSearchProducts_ShouldUseCacheOnSecondCall() {
+    @DisplayName("Кэширование результатов поиска")
+    void searchProducts_SecondCall_ReturnsCachedResult() {
         SearchCriteria criteria = new SearchCriteria("Электроника", null, null, null);
 
-        List<Product> results1 = productService.searchProducts(criteria);
-        List<Product> results2 = productService.searchProducts(criteria);
+        List<Product> firstCallResults = productService.searchProducts(criteria);
+        List<Product> secondCallResults = productService.searchProducts(criteria);
 
-        assertThat(results1).hasSize(2);
-        assertThat(results2).isEqualTo(results1);
+        assertThat(firstCallResults).hasSize(2);
+        assertThat(secondCallResults).isEqualTo(firstCallResults);
     }
 
     @Test
-    @DisplayName("Должен возвращать актуальные данные после добавления нового продукта (сброс кэша)")
-    void testSearchCache_ShouldBeInvalidatedAfterAddProduct() {
+    @DisplayName("Сброс кэша после добавления продукта")
+    void searchProducts_AfterAdd_InvalidatesCache() {
         SearchCriteria criteria = new SearchCriteria("Электроника", null, null, null);
-
         productService.searchProducts(criteria);
 
         productService.addProduct(new Product("Новый", "Электроника", "Б", 1.0, 1));
+        List<Product> resultsAfterAdd = productService.searchProducts(criteria);
 
-        List<Product> results = productService.searchProducts(criteria);
-
-        assertThat(results).anyMatch(p -> p.getName().equals("Новый"));
+        assertThat(resultsAfterAdd).anyMatch(p -> p.getName().equals("Новый"));
     }
 }

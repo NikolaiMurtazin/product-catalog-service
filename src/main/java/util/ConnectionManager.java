@@ -1,5 +1,7 @@
 package util;
 
+import exception.DatabaseDriverException;
+
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
@@ -45,7 +47,7 @@ public class ConnectionManager {
         try {
             Class.forName(DB_DRIVER);
         } catch (ClassNotFoundException e) {
-            throw new RuntimeException("Драйвер PostgreSQL не найден. Проверьте зависимости.", e);
+            throw new DatabaseDriverException("Драйвер PostgreSQL не найден. Проверьте зависимости.", e);
         }
     }
 

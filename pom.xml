@@ -32,6 +32,7 @@
         <junit.version>5.11.4</junit.version>
         <mockito.version>5.15.2</mockito.version>
         <assertj.version>3.27.3</assertj.version>
+        <aspectjtool.version>1.9.8.RC1</aspectjtool.version>
         <testcontainers.junit.version>1.20.4</testcontainers.junit.version>
         <testcontainers.postgresql.version>1.20.4</testcontainers.postgresql.version>
 
@@ -239,7 +240,7 @@
                     <dependency>
                         <groupId>org.aspectj</groupId>
                         <artifactId>aspectjtools</artifactId>
-                        <version>1.9.8.RC1</version>
+                        <version>${aspectjtool.version}</version>
                     </dependency>
                 </dependencies>
             </plugin>

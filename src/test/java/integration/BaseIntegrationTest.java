@@ -24,7 +24,7 @@ public abstract class BaseIntegrationTest {
 
     @Container
     private static final PostgreSQLContainer<?> postgresContainer =
-            new PostgreSQLContainer<>("postgres:18-alpine")
+            new PostgreSQLContainer<>("postgres:15-alpine")
                     .withDatabaseName("test_db")
                     .withUsername("test_user")
                     .withPassword("test_password");
@@ -37,7 +37,7 @@ public abstract class BaseIntegrationTest {
         testProperties.setProperty("db.url", postgresContainer.getJdbcUrl());
         testProperties.setProperty("db.user", postgresContainer.getUsername());
         testProperties.setProperty("db.password", postgresContainer.getPassword());
-        testProperties.setProperty("db.schema.app", "app_schema"); // Схемы те же
+        testProperties.setProperty("db.schema.app", "app_schema");
         testProperties.setProperty("db.schema.liquibase", "liquibase_schema");
 
         Field field = ConfigLoader.class.getDeclaredField("properties");

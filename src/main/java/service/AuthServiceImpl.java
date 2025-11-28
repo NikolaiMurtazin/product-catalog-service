@@ -45,6 +45,19 @@ public class AuthServiceImpl implements AuthService {
     /**
      * {@inheritDoc}
      * <p>
+     * Сохраняет нового пользователя в репозитории.
+     * Пароль сохраняется "как есть" (в учебных целях).
+     */
+    @Override
+    @Loggable
+    @Audit(action = "Регистрация нового пользователя")
+    public User register(User user) {
+        return userRepository.save(user);
+    }
+
+    /**
+     * {@inheritDoc}
+     * <p>
      * ВНИМАНИЕ: В ДЗ-1 проверка пароля выполняется в открытом виде (простое
      * сравнение строк).
      * <p>

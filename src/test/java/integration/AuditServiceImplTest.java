@@ -46,57 +46,57 @@ class AuditServiceImplTest extends BaseIntegrationTest {
     }
 
     @Test
-    @DisplayName("Должен писать лог от имени [admin], если юзер залогинен")
-    void testLogAction_WithAuthenticatedUser() {
+    @DisplayName("Логирование действия авторизованного администратора")
+    void logAction_UserLoggedIn_LogSavedWithUsername() {
         User adminUser = new User(1L, "admin", "admin123", Role.ADMIN);
         when(authService.getCurrentUser()).thenReturn(Optional.of(adminUser));
+
         auditService.logAction("TEST_ACTION");
 
         List<String> logs = auditRepository.findAll();
-
-        assertThat(logs).hasSize(1);
-        assertThat(logs.get(0))
-                .contains("User: [admin]")
-                .contains("Action: [TEST_ACTION]");
+        assertThat(logs)
+                .hasSize(1)
+                .first().asString()
+                .contains("User: [admin]", "Action: [TEST_ACTION]");
     }
 
     @Test
-    @DisplayName("Должен писать лог от имени [SYSTEM], если юзер не залогинен")
-    void testLogAction_WithNoUser() {
+    @DisplayName("Логирование действия неавторизованного пользователя (SYSTEM)")
+    void logAction_UserNotLoggedIn_LogSavedAsSystem() {
         when(authService.getCurrentUser()).thenReturn(Optional.empty());
 
         auditService.logAction("TEST_ACTION");
 
         List<String> logs = auditRepository.findAll();
-
-        assertThat(logs).hasSize(1);
-        assertThat(logs.get(0))
-                .contains("User: [SYSTEM]")
-                .contains("Action: [TEST_ACTION]");
+        assertThat(logs)
+                .hasSize(1)
+                .first().asString()
+                .contains("User: [SYSTEM]", "Action: [TEST_ACTION]");
     }
 
     @Test
-    @DisplayName("Должен писать лог от [SYSTEM], если AuthService еще не внедрен")
-    void testLogAction_AuthServiceNotSet() {
+    @DisplayName("Логирование при отсутствии AuthService (SYSTEM)")
+    void logAction_AuthServiceNull_LogSavedAsSystem() {
         AuditServiceImpl freshAuditService = new AuditServiceImpl(auditRepository);
-        freshAuditService.logAction("BOOTSTRAP_ACTION");
-        List<String> logs = auditRepository.findAll();
 
-        assertThat(logs).hasSize(1);
-        assertThat(logs.get(0))
-                .contains("User: [SYSTEM]")
-                .contains("Action: [BOOTSTRAP_ACTION]");
+        freshAuditService.logAction("BOOTSTRAP_ACTION");
+
+        List<String> logs = auditRepository.findAll();
+        assertThat(logs)
+                .hasSize(1)
+                .first().asString()
+                .contains("User: [SYSTEM]", "Action: [BOOTSTRAP_ACTION]");
     }
 
     @Test
-    @DisplayName("Должен возвращать всю историю аудита из репозитория")
-    void testGetAuditHistory() {
+    @DisplayName("Получение истории аудита")
+    void getAuditHistory_LogsExist_ReturnsAllLogs() {
         auditRepository.save("Event 1");
         auditRepository.save("Event 2");
+        List<String> expectedHistory = List.of("Event 1", "Event 2");
 
-        List<String> history = auditService.getAuditHistory();
+        List<String> actualHistory = auditService.getAuditHistory();
 
-        assertThat(history).hasSize(2);
-        assertThat(history).containsExactly("Event 1", "Event 2");
+        assertThat(actualHistory).isEqualTo(expectedHistory);
     }
 }

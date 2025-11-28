@@ -1,5 +1,6 @@
 package web.listener;
 
+import exception.ApplicationInitializationException;
 import factory.RepositoryFactory;
 import jakarta.servlet.ServletContext;
 import jakarta.servlet.ServletContextEvent;
@@ -16,13 +17,32 @@ import util.LiquibaseRunner;
 import web.util.ServiceRegistry;
 
 /**
- * Слушатель жизненного цикла веб-приложения.
- * Запускается при старте сервера и остановке.
- * Аналог метода main() для веб-приложений.
+ * Слушатель жизненного цикла веб-приложения (Bootstrap).
+ * <p>
+ * Этот класс заменяет собой метод {@code main} из консольной версии.
+ * Он выполняется контейнером сервлетов (Tomcat) один раз при старте приложения
+ * и один раз при его остановке.
+ * <p>
+ * <b>Задачи при старте:</b>
+ * <ol>
+ * <li>Запуск миграций базы данных (Liquibase).</li>
+ * <li>Инициализация слоя репозиториев (через {@link RepositoryFactory}).</li>
+ * <li>Инициализация слоя сервисов и ручное внедрение зависимостей (DI).</li>
+ * <li>Регистрация сервисов в {@link ServiceRegistry} для доступа из Аспектов.</li>
+ * <li>Регистрация сервисов в {@link ServletContext} для доступа из Сервлетов.</li>
+ * </ol>
  */
 @WebListener
 public class AppContextListener implements ServletContextListener {
 
+    /**
+     * Метод, вызываемый при старте веб-приложения.
+     * Выполняет всю необходимую инициализацию инфраструктуры и бизнес-логики.
+     *
+     * @param sce Событие инициализации контекста.
+     * @throws ApplicationInitializationException Если произошла критическая ошибка,
+     * из-за которой приложение не может продолжить работу (например, недоступна БД).
+     */
     @Override
     public void contextInitialized(ServletContextEvent sce) {
         System.out.println("=== Инициализация приложения Marketplace (Web) ===");
@@ -36,6 +56,7 @@ public class AppContextListener implements ServletContextListener {
 
             AuditServiceImpl auditService = new AuditServiceImpl(auditRepo);
             AuthServiceImpl authService = new AuthServiceImpl(userRepo, auditService);
+
             auditService.setAuthService(authService);
 
             ProductService productService = new ProductServiceImpl(productRepo, auditService);
@@ -52,10 +73,16 @@ public class AppContextListener implements ServletContextListener {
 
         } catch (Exception e) {
             e.printStackTrace();
-            throw new RuntimeException("Критическая ошибка при старте приложения", e);
+            throw new ApplicationInitializationException("Критическая ошибка при старте приложения", e);
         }
     }
 
+    /**
+     * Метод, вызываемый при остановке веб-приложения (например, при остановке сервера).
+     * Используется для освобождения ресурсов (закрытия пулов соединений, потоков и т.д.).
+     *
+     * @param sce Событие уничтожения контекста.
+     */
     @Override
     public void contextDestroyed(ServletContextEvent sce) {
         System.out.println("=== Остановка приложения Marketplace ===");

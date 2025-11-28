@@ -3,6 +3,7 @@ package web.util;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import exception.JsonHelperException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
@@ -69,7 +70,7 @@ public class JsonHelper {
         try {
             mapper.writeValue(resp.getOutputStream(), object);
         } catch (IOException e) {
-            throw new RuntimeException("Ошибка записи JSON в ответ", e);
+            throw new JsonHelperException("Ошибка записи JSON в ответ", e);
         }
     }
 }

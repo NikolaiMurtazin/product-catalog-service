@@ -1,5 +1,6 @@
 package util;
 
+import exception.MigrationException;
 import liquibase.Contexts;
 import liquibase.LabelExpression;
 import liquibase.Liquibase;
@@ -83,7 +84,7 @@ public class LiquibaseRunner {
             System.out.println(MSG_MIGRATION_SUCCESS);
 
         } catch (SQLException | LiquibaseException e) {
-            throw new RuntimeException(ERR_MIGRATION_FAILED, e);
+            throw new MigrationException(ERR_MIGRATION_FAILED, e);
         }
     }
 }

@@ -36,7 +36,6 @@ public class ProductServiceImpl implements ProductService {
     private final Map<SearchCriteria, List<Product>> searchCache =
             new ConcurrentHashMap<>();
 
-    // Константы для технических логов кэша
     private static final String LOG_CACHE_MISS = "CACHE_MISS: Выполняем поиск в репозитории";
     private static final String LOG_CACHE_INVALIDATED = "CACHE_INVALIDATED";
 
@@ -78,7 +77,6 @@ public class ProductServiceImpl implements ProductService {
     @Audit(action = "Обновление товара")
     public Product updateProduct(Product product) {
         Product updatedProduct = productRepository.save(product);
-        // Ручной лог убран, работает аспект
         invalidateCache();
         return updatedProduct;
     }
@@ -94,7 +92,6 @@ public class ProductServiceImpl implements ProductService {
     @Audit(action = "Удаление товара")
     public void deleteProduct(long id) {
         productRepository.deleteById(id);
-        // Ручной лог убран, работает аспект
         invalidateCache();
     }
 
@@ -104,8 +101,6 @@ public class ProductServiceImpl implements ProductService {
      * Кэширование не используется для поиска по ID.
      */
     @Override
-    // @Loggable здесь можно не ставить, если метод очень быстрый,
-    // но для единообразия можно и оставить.
     public Optional<Product> getProductById(long id) {
         return productRepository.findById(id);
     }
@@ -127,12 +122,9 @@ public class ProductServiceImpl implements ProductService {
      * они возвращаются мгновенно. Иначе выполняется запрос в БД.
      */
     @Override
-    @Loggable // Аспект сам замерит время выполнения (с кэшем или без)
+    @Loggable
     public List<Product> searchProducts(SearchCriteria criteria) {
-        // Ручной замер времени (System.nanoTime) убран, так как есть @Loggable
-
         return searchCache.computeIfAbsent(criteria, k -> {
-            // Этот лог оставим, чтобы видеть работу кэша
             auditService.logAction(LOG_CACHE_MISS);
             return productRepository.search(k);
         });
