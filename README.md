@@ -1,63 +1,44 @@
-# Product Catalog Service (Маркетплейс) - ДЗ 4
+# Marketplace project (Маркетплейс) - ДЗ 5
 
 Веб-сервис (REST API) для управления каталогом товаров.
-Построен на базе **Spring Framework** (Core, MVC, JDBC, AOP) и **PostgreSQL**.
+Мигрирован на **Spring Boot 3.2** с использованием многомодульной архитектуры.
 
-Проект был мигрирован с "чистых" Jakarta Servlets (ДЗ-3) на полноценный стек **Spring Framework 6**.
-
----
-
-## 🚀 Особенности и Реализованные Фичи (ДЗ-4)
-
-* **Spring Framework (Миграция):**
-    * **IoC & DI:** Полный отказ от ручного создания объектов. Все компоненты (`@Service`, `@Repository`, `@RestController`) управляются Spring Context.
-    * **Spring MVC:** `DispatcherServlet` вместо `HttpServlet`. Контроллеры с аннотациями `@GetMapping`, `@PostMapping`.
-    * **Spring JDBC:** Использование `JdbcTemplate` для безопасной и удобной работы с БД (вместо `PreparedStatement`).
-    * **Spring AOP:** Аспекты переписаны под нативный Spring AOP (runtime proxy) вместо чистого AspectJ.
-
-* **Web-слой (REST Controllers):**
-    * Реализованы `ProductController` и `AuthController`.
-    * Автоматическая сериализация JSON через `Jackson` (настроен в `WebConfig`).
-    * Глобальная обработка ошибок через `@RestControllerAdvice` (`GlobalExceptionHandler`).
-    * Валидация входящих DTO через `@Valid` (Hibernate Validator).
-
-* **Документация API (Swagger):**
-    * Подключен **SpringDoc OpenAPI**.
-    * Автоматическая генерация документации и UI для тестирования эндпоинтов.
-    * Доступен по адресу: `http://localhost:8080/product-catalog-service/swagger-ui.html` (после деплоя).
-
-* **Конфигурация:**
-    * **Java Config:** Полный отказ от XML и ручных загрузчиков свойств. Используются классы `@Configuration` (`AppConfig`, `WebConfig`).
-    * **YAML:** Настройки приложения перенесены в `application.yml`.
-    * **HikariCP:** Настроен производительный пул соединений с БД.
-
-* **Тестирование:**
-    * **Unit-тесты контроллеров:** Используется `MockMvc` в режиме `standaloneSetup` для изоляции веб-слоя.
-    * **Интеграционные тесты:** Используется `SpringExtension` для запуска тестов в контексте Spring + `Testcontainers` для реальной БД.
+Проект представляет собой финальную эволюцию приложения: от консольной утилиты (ДЗ-1) и сервлетов (ДЗ-3) до полноценного Spring Boot приложения с собственным стартером (ДЗ-5).
 
 ---
 
-## 🏛 Архитектура
+## 🚀 Особенности и Реализованные Фичи (ДЗ-5)
 
-Проект следует принципам Clean Architecture под управлением Spring:
+* **Spring Boot 3.2:**
+    * Полный переход на **Spring Boot**.
+    * Удалена вся ручная конфигурация (`AppConfig`, `WebConfig`, `AppInitializer`) — теперь работает **Auto Configuration**.
+    * Используется встроенный сервер **Tomcat** (Embedded).
 
-* **`ru.marketplace.web.controller`**: REST-контроллеры.
-* **`ru.marketplace.service`**: Бизнес-логика (`@Service`).
-* **`ru.marketplace.repository`**: Доступ к данным (`@Repository`, `JdbcTemplate`).
-* **`ru.marketplace.config`**: Конфигурация Spring Context (`AppConfig`, `WebConfig`, `AppInitializer`).
-* **`ru.marketplace.aspects`**: Аспекты (`@Component`, `@Aspect`).
-* **`ru.marketplace.model` / `dto`**: Модели данных.
+* **Многомодульная Архитектура (Maven Modules):**
+    * Проект разделен на модули для лучшей изоляции и переиспользования:
+        1.  `marketplace-root`: Родительский модуль (управление версиями).
+        2.  `product-catalog-service`: Основное приложение (Бизнес-логика).
+        3.  `custom-aspect-starter`: Выделенная библиотека для сквозного функционала.
+
+* **Кастомный Spring Boot Starter:**
+    * Аспекты аудита и логирования вынесены в отдельный модуль `custom-aspect-starter`.
+    * **AuditAspect**: Подключается **автоматически** (через `AutoConfiguration`), если в контексте найден бин сервиса аудита.
+    * **LoggingAspect**: Подключается **вручную** через аннотацию `@EnableLogging` в основном приложении.
+
+* **Тестирование (Spring Boot Test):**
+    * Интеграционные тесты переписаны на `@SpringBootTest` с использованием **Testcontainers**.
+    * Unit-тесты контроллеров используют `@WebMvcTest` (изолированное тестирование веб-слоя).
+    * Контейнер БД инициализируется один раз (Singleton Pattern) для ускорения тестов.
 
 ---
 
 ## 🛠 Стек технологий
 
 * **Java 17**
-* **Spring Framework 6** (Context, WebMVC, JDBC, AOP, Test)
+* **Spring Boot 3.2.0** (Web, JDBC, Validation, AOP, Test)
 * **Maven**
 * **PostgreSQL** (База данных)
 * **Liquibase** (Миграции БД)
-* **HikariCP** (Пул соединений)
 * **Docker & Testcontainers** (Окружение и Тесты)
 * **SpringDoc OpenAPI** (Swagger UI)
 * **Jackson** (JSON)
