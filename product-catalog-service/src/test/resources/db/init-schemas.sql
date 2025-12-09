@@ -1,0 +1,2 @@
+CREATE SCHEMA IF NOT EXISTS app_schema;
+CREATE SCHEMA IF NOT EXISTS liquibase_schema;
